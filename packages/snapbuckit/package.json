@@ -1,6 +1,6 @@
 {
   "name": "snapbuckit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Direct browser-to-S3 uploads with signed URLs: browser client and Express router in one package",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -56,6 +56,13 @@
   ],
   "author": "SBN RAJU",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sbn-raju/snapbuckit.git",
+    "directory": "packages/snapbuckit"
+  },
+  "homepage": "https://github.com/sbn-raju/snapbuckit#readme",
+  "bugs": "https://github.com/sbn-raju/snapbuckit/issues",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1055.0",
     "@aws-sdk/s3-request-presigner": "^3.1055.0",

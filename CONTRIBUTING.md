@@ -91,6 +91,18 @@ For website or documentation changes, run `npm run lint` and `npm run build` in 
 
 Leave version numbers alone. The maintainer updates them and publishes to npm at release time.
 
+## Releasing (maintainer only)
+
+1. In `packages/snapbuckit`, run `npm version patch --no-git-tag-version` (or `minor` or `major`). Commit the change and merge it into `main`.
+2. From an up-to-date `main`, push a tag with the same version:
+
+   ```bash
+   git tag snapbuckit-v1.2.3
+   git push origin snapbuckit-v1.2.3
+   ```
+
+The `publish-snapbuckit.yml` workflow then builds the package and publishes it to npm. It stops if the tag and the version in `package.json` differ.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the [MIT License](./LICENSE).
