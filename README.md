@@ -1,33 +1,33 @@
-# 📦 Snap Bucket
+# 📦 Snapbuckit
 
 ### Effortless S3 uploads. Zero server-side overhead. One simple API.
 
-[![npm version](https://img.shields.io/npm/v/snap-bucket.svg?style=flat-flat&color=3178c6)](https://www.npmjs.com/package/snap-bucket)
-[![License](https://img.shields.io/github/license/sbn-raju/snap-bucket?style=flat-flat&color=44cc11)](https://github.com/sbn-raju/snap-bucket/blob/main/LICENSE)
-[![NPM Downloads](https://img.shields.io/npm/dm/snap-bucket.svg?style=flat-flat&color=ff69b4)](https://www.npmjs.com/package/snap-bucket)
+[![npm version](https://img.shields.io/npm/v/snapbuckit.svg?style=flat-flat&color=3178c6)](https://www.npmjs.com/package/snapbuckit)
+[![License](https://img.shields.io/github/license/sbn-raju/snapbuckit?style=flat-flat&color=44cc11)](https://github.com/sbn-raju/snapbuckit/blob/main/LICENSE)
+[![NPM Downloads](https://img.shields.io/npm/dm/snapbuckit.svg?style=flat-flat&color=ff69b4)](https://www.npmjs.com/package/snapbuckit)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue?style=flat-flat&logo=typescript)](https://www.typescriptlang.org/)
 
-**Snap Bucket** is a unified, lightweight npm ecosystem designed to completely abstract the complexity of secure client-side S3 uploads. By splitting the operations between a zero-dependency-like backend router and a robust progress-aware frontend client, Snap Bucket eliminates the boilerplate of AWS SDKs, pre-signed URL configurations, security credential management, and manual request orchestration.
+**Snapbuckit** is a unified, lightweight npm package designed to completely abstract the complexity of secure client-side S3 uploads. By splitting the operations between a zero-dependency-like backend router and a robust progress-aware frontend client, Snapbuckit eliminates the boilerplate of AWS SDKs, pre-signed URL configurations, security credential management, and manual request orchestration.
 
-### The Ecosystem
+### One Package, Two Entry Points
 
-The Snap Bucket ecosystem consists of two lightweight, purpose-built packages:
+Install `snapbuckit` once and import the part you need:
 
-*   **`snap-bucket`** (Frontend SDK): A client-side library that handles secure communication with your backend to retrieve a pre-signed URL, uploads the file directly to S3 with built-in progress tracking, and returns the public asset URL.
-*   **`snap-bucket-server`** (Backend SDK): An Express-compatible middleware/router that securely generates S3 pre-signed upload URLs using your AWS credentials, ensuring your secret keys are never exposed to the client.
+*   **`snapbuckit`** (Browser): A client-side library that handles secure communication with your backend to retrieve a pre-signed URL, uploads the file directly to S3 with built-in progress tracking, and returns the public asset URL.
+*   **`snapbuckit/server`** (Server): An Express-compatible middleware/router that securely generates S3 pre-signed upload URLs using your AWS credentials, ensuring your secret keys are never exposed to the client.
 
 ---
 
-## 💡 Why Snap Bucket?
+## 💡 Why Snapbuckit?
 
 Uploading files to AWS S3 from the browser has historically been a painful, boilerplate-heavy process. Developers typically face two suboptimal architectures:
 
 1.  **Proxying Uploads Through the Server:** The client uploads the file to the application backend, and the backend uploads it to S3. This introduces immense memory pressure, increases server bandwidth costs, and bottlenecks your app during concurrent uploads.
 2.  **Direct Uploads via Pre-signed URLs:** The client requests a pre-signed URL, the backend generates it, the client parses it, performs a manual `fetch` or `XMLHttpRequest` with exact HTTP headers, handles S3 XML error responses, manages folder prefixes, and implements manual progress trackers.
 
-### Traditional S3 Upload Flow vs. Snap Bucket
+### Traditional S3 Upload Flow vs. Snapbuckit
 
-| Operation Phase | Traditional Manual S3 Flow ❌ | With Snap Bucket ⚡ |
+| Operation Phase | Traditional Manual S3 Flow ❌ | With Snapbuckit ⚡ |
 | :--- | :--- | :--- |
 | **Backend Setup** | Instantiating `@aws-sdk/client-s3`, setting up `PutObjectCommand`, computing expiration times, generating pre-signed URLs, handling manual route parsing, and writing custom Express endpoints. | Single `createUploadRouter()` instantiation. Complete AWS SDK abstraction. |
 | **Frontend Setup** | Fetching signed URL, extracting fields, building multi-step `PUT` requests, specifying exact S3 headers, tracking raw bytes, and mapping output URLs. | Simple `await uploadFile({ file })` call with built-in callbacks. |
@@ -50,7 +50,7 @@ Uploading files to AWS S3 from the browser has historically been a painful, boil
 
 ## 🎨 Architecture Diagram
 
-The diagram below illustrates the secure three-way handshake executed by Snap Bucket to securely upload assets directly to S3:
+The diagram below illustrates the secure three-way handshake executed by Snapbuckit to securely upload assets directly to S3:
 
 ```
 ┌──────────┐          1. Request Pre-signed URL           ┌────────────────────┐
@@ -58,10 +58,10 @@ The diagram below illustrates the secure three-way handshake executed by Snap Bu
 │          │    (Sends File Name, Content Type, Folder)   │                    │
 │          │                                              │                    │
 │  Client  │          2. Generate & Return URL            │  Express Backend   │
-│ Browser  │<─────────────────────────────────────────────│ (snap-bucket-server│
-│ (using   │        { uploadUrl, finalFileUrl }           │   using AWS SDK)   │
-│  snap-   │                                              │                    │
-│ bucket)  │          3. Direct S3 Upload (PUT)           └────────────────────┘
+│ Browser  │<─────────────────────────────────────────────│ (snapbuckit/server │
+│  using   │        { uploadUrl, finalFileUrl }           │   using AWS SDK)   │
+│snapbuckit│                                              │                    │
+│          │          3. Direct S3 Upload (PUT)           └────────────────────┘
 │          ├──────────────────────────────────────────┐
 │          │                                          │
 └──────────┘                                          ▼
@@ -76,19 +76,13 @@ The diagram below illustrates the secure three-way handshake executed by Snap Bu
 
 ## 📦 Installation
 
-Install the respective package in the appropriate directory of your project:
+The browser client and the Express router ship in the same package:
 
-### Frontend Client
 ```bash
-# In your frontend project directory
-npm install snap-bucket
+npm install snapbuckit
 ```
 
-### Backend Server
-```bash
-# In your backend project directory
-npm install snap-bucket-server
-```
+If your frontend and backend are separate projects, install it in both. The AWS SDK is only loaded by `snapbuckit/server`, so it stays out of your browser bundle.
 
 ---
 
@@ -102,7 +96,7 @@ Configure the upload router inside your Express application:
 
 ```ts
 import express from "express";
-import { createUploadRouter } from "snap-bucket-server";
+import { createUploadRouter } from "snapbuckit/server";
 
 const app = express();
 
@@ -130,7 +124,7 @@ app.listen(3000, () => {
 Initialize the SDK and upload a file in your client application:
 
 ```ts
-import { init, uploadFile } from "snap-bucket";
+import { init, uploadFile } from "snapbuckit";
 
 // Initialize client with the backend endpoint
 init({
@@ -176,7 +170,7 @@ AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import { createUploadRouter } from "snap-bucket-server";
+import { createUploadRouter } from "snapbuckit/server";
 
 // Load environment variables
 dotenv.config();
@@ -219,9 +213,9 @@ Here is a full, real-world React component demonstrating a profile image uploade
 
 ```tsx
 import React, { useState } from "react";
-import { init, uploadFile } from "snap-bucket";
+import { init, uploadFile } from "snapbuckit";
 
-// Initialize snap-bucket once at application start
+// Initialize snapbuckit once at application start
 init({
   endpoint: "http://localhost:3000/api/upload"
 });
@@ -420,7 +414,7 @@ const styles = {
 
 ## 📖 API Reference
 
-### Frontend Package (`snap-bucket`)
+### Browser (`snapbuckit`)
 
 #### `init()`
 Initializes global configuration parameters for the frontend SDK. Must be called once before invoking `uploadFile`.
@@ -454,7 +448,7 @@ function uploadFile(options: UploadFileOptions): Promise<string>;
 
 ---
 
-### Backend Package (`snap-bucket-server`)
+### Server (`snapbuckit/server`)
 
 #### `createUploadRouter()`
 Generates a complete, plug-and-play Express Router containing a safe `POST` endpoint configuration mapping to AWS S3 client commands.
@@ -477,7 +471,7 @@ function createUploadRouter(config: ConnectifyConfig): express.Router;
 
 ## 🔄 Upload Flow Explained
 
-To guarantee absolute security and client independence, Snap Bucket employs a 4-phase transaction sequence under the hood:
+To guarantee absolute security and client independence, Snapbuckit employs a 4-phase transaction sequence under the hood:
 
 ```
                                             [ Client Browser ]                      [ Node.js Backend ]                 [ Amazon S3 ]
@@ -512,7 +506,7 @@ const url = await uploadFile({
 ```
 
 ### Safe Collision Handling
-To prevent accidental file overwrites where different users upload files with identical names (e.g. `image.png`), Snap Bucket server automatically prefixes the uploaded filename with a unique timestamp:
+To prevent accidental file overwrites where different users upload files with identical names (e.g. `image.png`), Snapbuckit server automatically prefixes the uploaded filename with a unique timestamp:
 
 `{folder}/{timestamp}-{fileName}`
 
@@ -546,16 +540,16 @@ uploadFile({
 
 ## 🚨 Error Handling
 
-Snap Bucket exposes clean, custom exceptions. If anything fails during the network negotiations or S3 uploads, an `UploadError` is thrown on the client:
+Snapbuckit exposes clean, custom exceptions. If anything fails during the network negotiations or S3 uploads, an `UploadError` is thrown on the client:
 
 ```typescript
-import { uploadFile } from "snap-bucket";
+import { uploadFile } from "snapbuckit";
 
 try {
   const url = await uploadFile({ file });
 } catch (error: any) {
   if (error.name === "UploadError") {
-    console.error("Identified Snap Bucket SDK error:", error.message);
+    console.error("Identified Snapbuckit SDK error:", error.message);
   } else {
     console.error("General network or application error:", error);
   }
@@ -575,16 +569,16 @@ If S3 client creation or authorization fails on your server, `createUploadRouter
 
 ## 📂 Example Project Structure
 
-A clean fullstack implementation utilizing Snap Bucket typically resembles the following structure:
+A clean fullstack implementation utilizing Snapbuckit typically resembles the following structure:
 
 ```
 my-upload-app/
 ├── backend/
 │   ├── .env                  # Backend AWS secrets
-│   ├── package.json          # Dependency definition (includes snap-bucket-server)
+│   ├── package.json          # Dependency definition (includes snapbuckit)
 │   └── server.ts             # Express initialization & routing
 └── frontend/
-    ├── package.json          # Dependency definition (includes snap-bucket)
+    ├── package.json          # Dependency definition (includes snapbuckit)
     ├── src/
     │   ├── main.tsx          # Application entrypoint (calls init())
     │   └── Uploader.tsx      # React file upload component
@@ -621,7 +615,7 @@ app.use("/upload-url", createUploadRouter({ ... }));
 ```
 
 ### 2. `multipart/form-data` vs `application/json`
-Do **not** wrap your frontend inputs in a `FormData` object or send them as multipart form data. The `snap-bucket` frontend client initiates communication with your Node server by exchanging a light JSON payload (containing metadata like file name and content type). Once the token is returned, the client streams the file binary directly using `application/json` boundaries via S3 PUT parameters.
+Do **not** wrap your frontend inputs in a `FormData` object or send them as multipart form data. The `snapbuckit` frontend client initiates communication with your Node server by exchanging a light JSON payload (containing metadata like file name and content type). Once the token is returned, the client streams the file binary directly using `application/json` boundaries via S3 PUT parameters.
 
 ### 3. S3 CORS Policy Blocking Uploads (Cross-Origin Resource Sharing)
 If your console shows `Access to XMLHttpRequest at '...' from origin '...' has been blocked by CORS policy`, your AWS S3 bucket is blocking client PUT requests. 
@@ -685,21 +679,21 @@ If S3 returns `403 Forbidden` during client PUT execution, your IAM credentials 
 ```
 
 ### 6. Module Import Issues (ESM vs CJS)
-Both SDK packages are compiled supporting Dual-Module formats (shipping both CommonJS and ES Modules). 
+Both entry points are compiled supporting Dual-Module formats (shipping both CommonJS and ES Modules). 
 *   If using ESM (`"type": "module"` in `package.json`), use standard `import`:
     ```typescript
-    import { init } from "snap-bucket";
+    import { init } from "snapbuckit";
     ```
 *   If using standard Node.js CommonJS:
     ```javascript
-    const { createUploadRouter } = require("snap-bucket-server");
+    const { createUploadRouter } = require("snapbuckit/server");
     ```
 
 ---
 
 ## 🔒 Security
 
-Snap Bucket implements elite, enterprise-grade architecture security principles:
+Snapbuckit implements elite, enterprise-grade architecture security principles:
 
 *   **No Secret Exposure:** AWS Access Keys and Secret Keys are strictly restricted to the backend environment. They are never transmitted over the network to the frontend client or bundled in the client code.
 *   **Pre-Signed PUT Operations:** S3 pre-signed URLs are restricted to a single S3 Key (exactly the target file location) and are configured with a strict expiration window of **60 seconds**.
@@ -713,7 +707,7 @@ Snap Bucket implements elite, enterprise-grade architecture security principles:
 Yes. Next.js API Routes act as standard Express middleware targets. You can import `createUploadRouter` inside your custom route handlers or backend servers.
 
 #### Does this support private files?
-Currently, Snap Bucket returns a standard public GET URL. For secure private downloads, stay tuned for pre-signed download support in upcoming minor releases.
+Currently, Snapbuckit returns a standard public GET URL. For secure private downloads, stay tuned for pre-signed download support in upcoming minor releases.
 
 #### Do I need to clean up aborted uploads?
 No. Because uploads stream directly to S3 via signed URLs, aborted requests expire naturally in 60 seconds with zero residual server/bucket memory leakage.
@@ -741,6 +735,8 @@ Contributions are what make the open source community such an amazing place to l
 3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
 4. Push to the Branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
+
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) for setup steps and guidelines. By taking part, you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
 
 ---
 
