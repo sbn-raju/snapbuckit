@@ -1,9 +1,15 @@
 name: Publish snapbuckit
 
+# Publishes packages/snapbuckit to npm when a tag such as snapbuckit-v1.0.2 is pushed.
 on:
   push:
     tags:
       - "snapbuckit-v*"
+
+# npm trusted publishing: GitHub identifies itself to npm, so no npm token is needed.
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -15,26 +21,31 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false
 
-      - name: Remove broken install
+      - name: Check that the tag matches package.json
         run: |
-          rm -rf node_modules package-lock.json
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "snapbuckit-v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
 
       - name: Build package
         run: npm run build
 
       - name: Publish to npm
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN:
-            ${{ secrets.NPM_TOKEN }}
